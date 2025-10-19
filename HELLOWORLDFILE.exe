@@ -1,0 +1,59 @@
+import sys
+import os
+import tempfile
+import tkinter as tk
+
+def create_app():
+    root = tk.Tk()
+    root.title("HELLOWORLD")
+    root.resizable(False, False)
+
+    # Center window on screen
+    root.update_idletasks()
+    width, height = 320, 120
+    ws = root.winfo_screenwidth()
+    hs = root.winfo_screenheight()
+    x = (ws // 2) - (width // 2)
+    y = (hs // 2) - (height // 2)
+    root.geometry(f"{width}x{height}+{x}+{y}")
+
+    # Display text
+    label = tk.Label(root, text="HELLOWORLD", font=("Segoe UI", 20))
+    label.pack(expand=True, pady=(10, 5))
+
+    # Close button
+    close_btn = tk.Button(root, text="close", command=root.destroy, width=10)
+    close_btn.pack(pady=(0, 12))
+
+    root.protocol("WM_DELETE_WINDOW", root.destroy)
+    return root
+
+if __name__ == "__main__":
+    # On Windows: if running under python.exe (console), create a .pyw and open it (no console),
+    # then exit this process so only the GUI runs.
+    if sys.platform == "win32":
+        exe_name = os.path.basename(sys.executable).lower()
+        if "pythonw" not in exe_name:
+            try:
+                # minimal GUI source for the .pyw (self-contained)
+                src = (
+                    "import tkinter as tk\n"
+                    "root = tk.Tk(); root.title('HELLOWORLD'); root.resizable(False,False)\n"
+                    "root.geometry('320x120')\n"
+                    "tk.Label(root, text='HELLOWORLD', font=('Segoe UI',20)).pack(expand=True, pady=(10,5))\n"
+                    "tk.Button(root, text='close', command=root.destroy, width=10).pack(pady=(0,12))\n"
+                    "root.mainloop()\n"
+                )
+                tmp = tempfile.gettempdir()
+                pyw_path = os.path.join(tmp, f"helloworld_{os.getpid()}.pyw")
+                with open(pyw_path, "w", encoding="utf-8") as f:
+                    f.write(src)
+                # open with default association (should be pythonw -> no console)
+                os.startfile(pyw_path)
+                sys.exit(0)
+            except Exception:
+                # fallback: continue and show GUI in current process
+                pass
+
+    app = create_app()
+    app.mainloop()
